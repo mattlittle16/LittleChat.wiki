@@ -84,11 +84,9 @@ services:
       - internal
 
   nginx:
-    image: nginx:alpine
+    image: mattlittle16/littlechat-nginx:latest
     ports:
       - "80:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - chat-backend
       - chat-frontend
@@ -107,48 +105,7 @@ networks:
 
 ---
 
-## 2. Create the nginx config
-
-Save the following as `nginx.conf` in the same directory:
-
-```nginx
-server {
-    listen 80;
-    server_name _;
-
-    client_max_body_size 210m;
-
-    location /api/ {
-        proxy_pass         http://chat-backend:5000;
-        proxy_http_version 1.1;
-        proxy_set_header   Upgrade $http_upgrade;
-        proxy_set_header   Connection keep-alive;
-        proxy_set_header   Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-
-    location /hubs/ {
-        proxy_pass         http://chat-backend:5000;
-        proxy_http_version 1.1;
-        proxy_set_header   Upgrade $http_upgrade;
-        proxy_set_header   Connection "upgrade";
-        proxy_set_header   Host $host;
-        proxy_read_timeout 3600s;
-    }
-
-    location / {
-        proxy_pass         http://chat-frontend:80;
-        proxy_http_version 1.1;
-        proxy_set_header   Host $host;
-    }
-}
-```
-
-> **Note:** If you're running behind a separate reverse proxy (Traefik, Caddy, etc.) that handles TLS, point it at port 80 of this nginx container.
-
----
-
-## 3. Configure your environment
+## 2. Configure your environment
 
 Edit the `docker-compose.yml` environment values:
 
@@ -162,21 +119,17 @@ Edit the `docker-compose.yml` environment values:
 
 See [Configuration](Configuration) for the full variable reference.
 
+> **Note:** If you're running behind a separate reverse proxy (Traefik, Caddy, etc.) that handles TLS, point it at port 80 of the nginx container.
+
 ---
 
-## 4. Start LittleChat
+## 3. Start LittleChat
 
 ```bash
 docker compose up -d
 ```
 
 The database schema is applied automatically on first start. Open your browser at `http://localhost` (or your configured domain) — you'll be redirected to your OIDC provider to log in.
-
----
-
-## 5. First user = admin
-
-The first user to log in who belongs to the configured admin group (see `ADMIN_CLAIM_FIELD` / `ADMIN_CLAIM_VALUES`) will have access to the admin panel at the top of the sidebar.
 
 ---
 
