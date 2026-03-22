@@ -1,8 +1,6 @@
 # LittleChat
 
-A self-hosted, real-time group chat application — built for trusted private groups. Slack-inspired, lightweight, and fully open-source.
-
-![LittleChat screenshot](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/Screenshot%20at%20Mar%2013%2009-34-38.png)
+LittleChat is a self-hosted, real-time group chat application built for trusted private groups. It's Slack-inspired and lightweight — channels, direct messages, reactions, file sharing, and rich text, all running on infrastructure you control. Authentication is handled entirely by your own OIDC identity provider; no accounts or passwords are managed by LittleChat itself.
 
 ---
 
