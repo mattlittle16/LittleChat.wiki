@@ -6,10 +6,8 @@ How to run LittleChat locally for development.
 
 ## Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 20+](https://nodejs.org/) and npm
-- [Docker](https://www.docker.com/) (for Postgres and Valkey)
-- An OIDC provider accessible from your dev machine (Authentik, Keycloak, etc.)
+- Docker Engine 24+ and Docker Compose v2
+- An OIDC provider accessible from your dev machine
 
 ---
 
@@ -22,91 +20,67 @@ cd LittleChat
 
 ---
 
-## 2. Start infrastructure
+## 2. Configure environment
 
-Start Postgres and Valkey with Docker:
+Copy `.env.example` to `.env` and fill in your values:
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d
+cp .env.example .env
+```
+
+At minimum you need:
+
+```bash
+AUTHENTIK_AUTHORITY=https://your-idp.example.com/application/o/littlechat/
+AUTHENTIK_CLIENT_ID=your-client-id
+AUTHENTIK_CLIENT_SECRET=your-client-secret
+POSTGRES_PASSWORD=dev
+CORS_ORIGIN=http://localhost:3000
 ```
 
 ---
 
-## 3. Configure the backend
+## 3. Start everything
 
-Create `src/backend/appsettings.Development.json` (this file is gitignored):
-
-```json
-{
-  "Oidc": {
-    "Authority": "https://your-idp.example.com/application/o/littlechat/",
-    "ClientId": "your-client-id",
-    "ClientSecret": "your-client-secret",
-    "SkipResponseValidation": false
-  },
-  "ConnectionStrings": {
-    "Postgres": "Host=localhost;Database=littlechat;Username=postgres;Password=dev",
-    "Valkey": "localhost:6379"
-  },
-  "App": {
-    "CorsOrigin": "http://localhost:3000",
-    "UploadPath": "/tmp/littlechat-uploads",
-    "MessagePageSize": 100
-  },
-  "Admin": {
-    "ClaimField": "groups",
-    "ClaimValues": "app-admin"
-  }
-}
+```bash
+docker compose up
 ```
+
+This starts all services with hot reload:
+
+- **Backend** (`localhost:5000`) — .NET with file watching via `Dockerfile.dev`
+- **Frontend** (`localhost:3000`) — Vite dev server with HMR via `Dockerfile.dev`
+- **PostgreSQL** (`localhost:5432`)
+- **Valkey** (`localhost:6379`)
+
+Database migrations run automatically on backend startup.
 
 ---
 
-## 4. Run the backend
+## Running tests
 
 ```bash
-cd src/backend
-dotnet run
-```
-
-The API starts on `http://localhost:5000`.
-
-### Apply migrations
-
-Migrations run automatically on startup. To add a new migration:
-
-```bash
-cd src/backend
-dotnet ef migrations add <MigrationName> --project LittleChat.Messaging --startup-project LittleChat.Api
-```
-
-> Always use `dotnet ef` to generate migrations — never write them manually.
-
----
-
-## 5. Run the frontend
-
-```bash
-cd src/frontend
-npm install
-npm run dev
-```
-
-The frontend starts on `http://localhost:3000` and proxies API calls to `localhost:5000`.
-
----
-
-## 6. Running tests
-
-```bash
-# Frontend tests + lint
+# Frontend
 cd src/frontend
 npm test && npm run lint
 
-# Backend tests
+# Backend
 cd src/backend
 dotnet test
 ```
+
+---
+
+## Adding a migration
+
+When you change an EF Core entity, generate a migration with:
+
+```bash
+cd src/backend
+dotnet ef migrations add <MigrationName> --project src/Modules/Messaging/Infrastructure --startup-project src/API
+```
+
+> Always use `dotnet ef` to generate migrations — never write them by hand.
 
 ---
 
@@ -114,21 +88,22 @@ dotnet test
 
 ```
 src/
-  backend/          # .NET 8 backend
-    LittleChat.Api/             # Minimal API + SignalR hubs
-    LittleChat.Messaging/       # Messaging module (EF Core)
-    LittleChat.Identity/        # Identity / OIDC
-    LittleChat.Notifications/   # Notifications module
-    LittleChat.Admin/           # Admin panel
-    LittleChat.SharedKernel/    # Shared types, interfaces
-  frontend/         # React + TypeScript + Vite
+  backend/
     src/
-      components/   # UI components
-      stores/       # Zustand state stores
-      hooks/        # React hooks
-      pages/        # Page-level components
-tests/              # Test projects
-specs/              # Feature specifications
+      API/                        # Minimal API endpoints + SignalR hubs
+      Modules/
+        Identity/                 # OIDC claims, user sync, profiles
+        Messaging/                # Rooms, messages, reactions, files (EF Core schema owner)
+        Notifications/            # Mention + reaction notifications
+        Admin/                    # Admin panel, ban/unban, audit log
+        RealTime/                 # SignalR backplane (Valkey)
+      Shared/Contracts/           # Integration events, shared interfaces
+  frontend/
+    src/
+      components/                 # UI components
+      stores/                     # Zustand state stores
+      hooks/                      # React hooks
+      pages/                      # Page-level components
 ```
 
 ---
@@ -137,13 +112,12 @@ specs/              # Feature specifications
 
 ### Backend
 - ASP.NET Core 8 (Minimal API + SignalR)
-- MediatR ≤ 12.5.0 (locked — do not upgrade to v13+, it is commercial)
+- MediatR ≤ 12.5.0 (locked — do not upgrade; v13+ is a paid license)
 - Entity Framework Core + Npgsql
-- StackExchange.Redis
+- StackExchange.Redis (Valkey backplane)
 
 ### Frontend
-- React 19 + TypeScript 5.9
-- Vite 7
+- React 19, TypeScript 5.9, Vite 7
 - Tailwind CSS v4 + shadcn/ui
 - Zustand v5
 - Tiptap v2 (rich text editor)

@@ -12,17 +12,12 @@ The admin panel link appears at the top of the sidebar when you're logged in as 
 
 ## User Management
 
-The admin panel shows all registered users with their:
-
-- Display name and avatar
-- Email address
-- Last seen timestamp
-- Account status
+The admin panel shows all registered users with their display name and avatar.
 
 ### Actions
 
-- **Deactivate a user** — Prevents them from logging in. Their messages remain visible.
-- **Reactivate a user** — Restores access for a previously deactivated account.
+- **Ban a user** — Invalidates the user's active session and blocks them from logging in for a specified duration (in hours). Their messages remain visible.
+- **Unban a user** — Lifts an active ban immediately, restoring access.
 
 > Users are created automatically on first login via OIDC. There is no manual user creation.
 

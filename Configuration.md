@@ -17,12 +17,11 @@ All LittleChat configuration is done via environment variables on the `chat-back
 
 | Claim | Purpose |
 |---|---|
-| `sub` | Unique user identifier |
-| `preferred_username` | Display name (primary) |
-| `name` | Display name (fallback) |
-| `picture` | Avatar URL |
-| `email` | User email |
-| `groups` | Admin group membership (field name configurable) |
+| `sub` | Unique, stable user identifier (required) |
+| `preferred_username` | Display name — checked first (required if `name` absent) |
+| `name` | Display name — fallback if `preferred_username` absent |
+| `picture` | Seeds avatar URL on first login only |
+| `groups` | Admin group membership — field name is configurable |
 
 ---
 

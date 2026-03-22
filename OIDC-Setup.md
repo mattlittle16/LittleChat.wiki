@@ -1,153 +1,67 @@
 # OIDC Setup
 
-LittleChat uses OIDC for authentication. Any standards-compliant identity provider works. This page covers provider-specific configuration.
+LittleChat uses OIDC for authentication. Any standards-compliant identity provider works.
 
 ---
 
 ## How it works
 
-LittleChat uses the **Authorization Code flow**. The backend handles all token exchange — the browser is redirected to your IdP, logs in, then redirected back. There is no username/password stored in LittleChat itself.
-
-**Claims required from your IdP:**
-
-| Claim | Required | Purpose |
-|---|---|---|
-| `sub` | ✅ | Unique user ID |
-| `preferred_username` or `name` | ✅ | Display name |
-| `email` | | User email |
-| `picture` | | Avatar URL |
-| `groups` (or custom field) | | Admin access |
+LittleChat uses the **Authorization Code flow**. The backend handles all token exchange — the browser is redirected to your IdP, the user logs in, then is redirected back. No username or password is stored in LittleChat itself.
 
 ---
 
-## Authentik
+## What LittleChat needs from your IdP
 
-> Set `OIDC_SKIP_RESPONSE_VALIDATION=true` for Authentik (it uses a hybrid flow that returns tokens in the authorization redirect, which is non-standard).
+### Required claims
 
-1. In Authentik, create a new **OAuth2/OpenID Provider**:
-   - Name: `LittleChat`
-   - Client type: `Confidential`
-   - Redirect URI: `https://chat.yourdomain.com/signin-oidc`
-   - Signing key: any RSA key
-   - Scopes: `openid`, `profile`, `email`
+| Claim | Purpose |
+|---|---|
+| `sub` | Unique, stable user identifier |
+| `preferred_username` or `name` | Display name (checked in that order) |
 
-2. Note the **Client ID** and **Client Secret**.
+### Optional claims
 
-3. Create an **Application** backed by that provider.
+| Claim | Purpose |
+|---|---|
+| `picture` | Seeds the user's avatar on first login |
+| `groups` (or configurable) | Grants admin access when the value matches `ADMIN_CLAIM_VALUES` |
 
-4. Set these env vars:
-   ```
-   OIDC_AUTHORITY=https://authentik.yourdomain.com/application/o/<app-slug>/
-   OIDC_CLIENT_ID=<client-id>
-   OIDC_CLIENT_SECRET=<client-secret>
-   OIDC_SKIP_RESPONSE_VALIDATION=true
-   ```
-
-5. For admin access, create a group in Authentik and add it to the property mapping so it appears in the `groups` claim:
-   ```
-   ADMIN_CLAIM_FIELD=groups
-   ADMIN_CLAIM_VALUES=littlechat-admin
-   ```
+> `picture` and display name are only read on the user's **first login**. After that, users manage their own display name and avatar through the profile page — changes in your IdP will not overwrite them.
 
 ---
 
-## Keycloak
+## Required scopes
 
-1. In your Keycloak realm, create a new **Client**:
-   - Client ID: `littlechat`
-   - Client authentication: `On` (confidential)
-   - Valid redirect URIs: `https://chat.yourdomain.com/signin-oidc`
-   - Web origins: `https://chat.yourdomain.com`
+At minimum, request the `openid` and `profile` scopes. The `profile` scope is what exposes `preferred_username`, `name`, and `picture`.
 
-2. Under **Credentials**, copy the client secret.
-
-3. Set these env vars:
-   ```
-   OIDC_AUTHORITY=https://keycloak.yourdomain.com/realms/<your-realm>
-   OIDC_CLIENT_ID=littlechat
-   OIDC_CLIENT_SECRET=<client-secret>
-   OIDC_SKIP_RESPONSE_VALIDATION=false
-   ```
-
-4. For admin, add a group mapper to the client so `groups` appears in the token:
-   ```
-   ADMIN_CLAIM_FIELD=groups
-   ADMIN_CLAIM_VALUES=/littlechat-admin
-   ```
-   > Note: Keycloak prefixes group paths with `/`.
+If you want admin group membership in the token, your IdP must be configured to include the `groups` (or equivalent) claim. The claim field name and expected value are both configurable — see [Configuration](Configuration).
 
 ---
 
-## Auth0
+## Redirect URI
 
-1. In Auth0, create a new **Regular Web Application**.
+Register the following as an allowed redirect URI in your IdP:
 
-2. Under **Settings**:
-   - Allowed Callback URLs: `https://chat.yourdomain.com/signin-oidc`
-   - Allowed Logout URLs: `https://chat.yourdomain.com`
-
-3. Note the **Domain**, **Client ID**, and **Client Secret**.
-
-4. Set these env vars:
-   ```
-   OIDC_AUTHORITY=https://<your-tenant>.auth0.com/
-   OIDC_CLIENT_ID=<client-id>
-   OIDC_CLIENT_SECRET=<client-secret>
-   OIDC_SKIP_RESPONSE_VALIDATION=false
-   ```
-
-5. For admin, create a Rule or Action to add a `groups` claim to the token.
+```
+https://chat.yourdomain.com/signin-oidc
+```
 
 ---
 
-## Authelia
+## Provider compatibility
 
-1. In your Authelia config, add a new OIDC client:
-   ```yaml
-   identity_providers:
-     oidc:
-       clients:
-         - id: littlechat
-           secret: '<hashed-secret>'
-           redirect_uris:
-             - https://chat.yourdomain.com/signin-oidc
-           scopes: [openid, profile, email, groups]
-           grant_types: [authorization_code]
-           response_types: [code]
-   ```
+LittleChat works with any OIDC-compliant provider (Keycloak, Auth0, Okta, Authelia, Authentik, and others).
 
-2. Set these env vars:
-   ```
-   OIDC_AUTHORITY=https://auth.yourdomain.com
-   OIDC_CLIENT_ID=littlechat
-   OIDC_CLIENT_SECRET=<plain-secret>
-   OIDC_SKIP_RESPONSE_VALIDATION=false
-   ```
-
----
-
-## Okta
-
-1. In Okta, create a new **OIDC Web Application**:
-   - Sign-in redirect URI: `https://chat.yourdomain.com/signin-oidc`
-   - Sign-out redirect URI: `https://chat.yourdomain.com`
-
-2. Set these env vars:
-   ```
-   OIDC_AUTHORITY=https://<your-okta-domain>/oauth2/default
-   OIDC_CLIENT_ID=<client-id>
-   OIDC_CLIENT_SECRET=<client-secret>
-   OIDC_SKIP_RESPONSE_VALIDATION=false
-   ```
+One exception: **Authentik** uses a hybrid flow that returns tokens in the authorization redirect, which is non-standard. Set `OIDC_SKIP_RESPONSE_VALIDATION=true` when using Authentik. For all other providers, leave it at the default `false`.
 
 ---
 
 ## Troubleshooting
 
-**Redirect URI mismatch** — The redirect URI registered with your IdP must exactly match `https://chat.yourdomain.com/signin-oidc` (no trailing slash).
+**Redirect URI mismatch** — The redirect URI registered with your IdP must exactly match `https://chat.yourdomain.com/signin-oidc` (no trailing slash, correct scheme).
 
-**Missing claims** — If users can log in but have no display name, your IdP isn't returning `preferred_username` or `name`. Check your scope/claim configuration.
+**No display name shown** — Your IdP isn't returning `preferred_username` or `name`. Check that the `profile` scope is granted and the claim is included in the ID token.
 
-**Admin panel not visible** — Verify the `groups` claim is present in your JWT (use jwt.io to inspect) and that `ADMIN_CLAIM_FIELD` / `ADMIN_CLAIM_VALUES` match exactly.
+**Admin panel not visible** — Verify the groups claim is present in your token and that `ADMIN_CLAIM_FIELD` / `ADMIN_CLAIM_VALUES` match it exactly. See [Configuration](Configuration).
 
-**Authentik login loop** — Ensure `OIDC_SKIP_RESPONSE_VALIDATION=true` is set.
+**Authentik login loop** — Set `OIDC_SKIP_RESPONSE_VALIDATION=true`.
