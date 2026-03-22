@@ -1,1 +1,54 @@
-Welcome to the LittleChat wiki!
+# LittleChat
+
+A self-hosted, real-time group chat application — built for trusted private groups. Slack-inspired, lightweight, and fully open-source.
+
+![LittleChat screenshot](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/Screenshot%20at%20Mar%2013%2009-34-38.png)
+
+---
+
+## Features
+
+- **Channels & Direct Messages** — Organised topic channels plus one-on-one DMs
+- **Real-time messaging** — Instant delivery via SignalR WebSockets
+- **Rich text editor** — Inline markdown authoring with live preview (Tiptap)
+- **File & media attachments** — Images, videos, and files up to 200 MB per message
+- **Emoji reactions** — React to any message with any emoji
+- **@Mentions** — Notify specific users inline; unread badge on the bell icon
+- **Notifications** — In-app alerts for mentions and emoji reactions
+- **User profiles** — Avatar upload (with circular crop), display name
+- **Onboarding wizard** — First-run setup guides new users
+- **Drag-and-drop sidebar** — Reorder channels and topic groups
+- **Global search** — Full-text search across all public channels
+- **Dark / light theme** — Persisted per browser
+- **Admin panel** — User management and audit log
+- **Auto-update detection** — Banner prompts reload when a new version is deployed
+- **OIDC authentication** — Any standards-compliant identity provider (Keycloak, Auth0, Okta, Authelia, Authentik, …)
+
+---
+
+## Quick Start
+
+The fastest way to get LittleChat running is with Docker Compose. See **[Getting Started](Getting-Started)**.
+
+---
+
+## Wiki Pages
+
+| Page | Description |
+|---|---|
+| [Getting Started](Getting-Started) | Deploy with Docker Compose in minutes |
+| [Configuration](Configuration) | Full environment variable reference |
+| [OIDC Setup](OIDC-Setup) | Provider-specific identity provider guides |
+| [User Guide](User-Guide) | How to use LittleChat day-to-day |
+| [Admin Guide](Admin-Guide) | Admin panel and user management |
+| [Development Setup](Development-Setup) | Running LittleChat locally for development |
+| [Architecture](Architecture) | Technical overview of the stack |
+
+---
+
+## Requirements
+
+- Docker & Docker Compose
+- An OIDC-compatible identity provider
+- PostgreSQL 16+ (included in the example compose file)
+- Valkey or Redis (included in the example compose file)

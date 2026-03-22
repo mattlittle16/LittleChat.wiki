@@ -1,0 +1,118 @@
+# Configuration
+
+All LittleChat configuration is done via environment variables on the `chat-backend` container.
+
+---
+
+## OIDC / Authentication
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `OIDC_AUTHORITY` | ✅ | — | Issuer URL of your OIDC provider |
+| `OIDC_CLIENT_ID` | ✅ | — | Client ID registered with your provider |
+| `OIDC_CLIENT_SECRET` | ✅ | — | Client secret from your provider |
+| `OIDC_SKIP_RESPONSE_VALIDATION` | | `false` | Set `true` for providers using hybrid flow (e.g. Authentik) |
+
+### JWT claims used
+
+| Claim | Purpose |
+|---|---|
+| `sub` | Unique user identifier |
+| `preferred_username` | Display name (primary) |
+| `name` | Display name (fallback) |
+| `picture` | Avatar URL |
+| `email` | User email |
+| `groups` | Admin group membership (field name configurable) |
+
+---
+
+## Admin
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `ADMIN_CLAIM_FIELD` | | `groups` | JWT claim field that contains group membership |
+| `ADMIN_CLAIM_VALUES` | | `app-admin` | Comma-separated list of values that grant admin access |
+
+Example: if your IdP puts admin group in `roles` with value `admins`:
+```
+ADMIN_CLAIM_FIELD=roles
+ADMIN_CLAIM_VALUES=admins
+```
+
+---
+
+## Database
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `POSTGRES_CONNECTION_STRING` | ✅ | — | Full Npgsql connection string |
+
+Example:
+```
+POSTGRES_CONNECTION_STRING=Host=chat-db;Database=littlechat;Username=postgres;Password=yourpassword
+```
+
+---
+
+## Redis / Valkey
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `VALKEY_CONNECTION_STRING` | ✅ | — | Connection string for Valkey/Redis (used for presence and SignalR backplane) |
+
+Example:
+```
+VALKEY_CONNECTION_STRING=valkey:6379
+```
+
+---
+
+## Application
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `CORS_ORIGIN` | ✅ | — | Public URL of your LittleChat instance (e.g. `https://chat.example.com`) |
+| `UPLOAD_PATH` | | `/uploads` | Filesystem path for uploaded files (should be a mounted volume) |
+| `MESSAGE_PAGE_SIZE` | | `100` | Number of messages loaded per page when scrolling back |
+| `ASPNETCORE_ENVIRONMENT` | | `Production` | Set to `Development` for verbose logging |
+| `ASPNETCORE_URLS` | | `http://+:5000` | Bind address for the backend |
+
+---
+
+## Optional
+
+| Variable | Description |
+|---|---|
+| `KLIPY_API_KEY` | API key for Klipy GIF integration (leave blank to disable) |
+
+---
+
+## Example `.env` file
+
+```bash
+# OIDC
+OIDC_AUTHORITY=https://your-idp.example.com/application/o/littlechat/
+OIDC_CLIENT_ID=your-client-id
+OIDC_CLIENT_SECRET=your-client-secret
+OIDC_SKIP_RESPONSE_VALIDATION=false
+
+# Admin
+ADMIN_CLAIM_FIELD=groups
+ADMIN_CLAIM_VALUES=app-admin
+
+# Database
+POSTGRES_PASSWORD=changeme
+POSTGRES_DB=littlechat
+POSTGRES_CONNECTION_STRING=Host=chat-db;Database=littlechat;Username=postgres;Password=changeme
+
+# Valkey / Redis
+VALKEY_CONNECTION_STRING=valkey:6379
+
+# App
+CORS_ORIGIN=https://chat.yourdomain.com
+UPLOAD_PATH=/uploads
+MESSAGE_PAGE_SIZE=100
+
+# Optional
+KLIPY_API_KEY=
+```
