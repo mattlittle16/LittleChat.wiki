@@ -16,7 +16,7 @@ The admin panel shows all registered users with their display name and avatar.
 
 ### Actions
 
-- **Ban a user** — Invalidates the user's active session and blocks them from logging in for a specified duration (in hours). Their messages remain visible.
+- **Ban a user** — Invalidates the user's active session and blocks them from logging in for a specified duration (in hours). Their messages remain visible. The ban takes effect immediately via a Valkey-backed blocklist checked on every request; a 30-second in-memory fallback ensures the ban holds even during brief Valkey outages.
 - **Unban a user** — Lifts an active ban immediately, restoring access.
 
 > Users are created automatically on first login via OIDC. There is no manual user creation.

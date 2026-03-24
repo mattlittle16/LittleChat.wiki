@@ -60,13 +60,24 @@ Database migrations run automatically on backend startup.
 ## Running tests
 
 ```bash
-# Frontend
+# Frontend (unit tests + lint)
 cd src/frontend
 npm test && npm run lint
 
-# Backend
+# Backend (unit + architecture tests)
 cd src/backend
 dotnet test
+```
+
+The backend test suite covers unit tests for all application modules plus architecture boundary enforcement via NetArchTest. The frontend test suite covers Zustand stores, auth service, and key UI components.
+
+### Health check endpoints
+
+When the backend is running, you can verify all dependencies are healthy:
+
+```bash
+curl http://localhost:5000/health   # liveness — always 200 if process is up
+curl http://localhost:5000/ready    # readiness — checks PostgreSQL + Valkey
 ```
 
 ---
@@ -123,3 +134,4 @@ src/
 - Tiptap v2 (rich text editor)
 - @microsoft/signalr
 - @dnd-kit (drag and drop)
+- @testing-library/react (component tests)

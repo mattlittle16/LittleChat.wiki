@@ -1,6 +1,11 @@
 # Configuration
 
-All LittleChat configuration is done via environment variables on the `chat-backend` container.
+LittleChat uses ASP.NET Core's standard configuration system, which means every setting can be provided as either:
+
+- An **environment variable** on the `chat-backend` container (recommended for production — set in `.env` or `docker-compose`)
+- An entry in **`appsettings.json`** or **`appsettings.Development.json`** (useful for local overrides)
+
+Environment variables take precedence over file-based config. For nested keys (e.g. `RateLimit:MessagesPerMinute`), use double-underscore as the separator: `RateLimit__MessagesPerMinute=120`.
 
 ---
 
@@ -75,6 +80,32 @@ VALKEY_CONNECTION_STRING=valkey:6379
 | `MESSAGE_PAGE_SIZE` | | `100` | Number of messages loaded per page when scrolling back |
 | `ASPNETCORE_ENVIRONMENT` | | `Production` | Set to `Development` for verbose logging |
 | `ASPNETCORE_URLS` | | `http://+:5000` | Bind address for the backend |
+
+---
+
+## Rate Limiting
+
+Rate limits are configured under the `RateLimit` key. All values are **requests per minute per user**.
+
+| Key | Default | Description |
+|---|---|---|
+| `RateLimit:MessagesPerMinute` | `60` | Max messages sent via SignalR or REST per user |
+| `RateLimit:SearchPerMinute` | `10` | Max full-text search requests per user |
+| `RateLimit:GifSearchPerMinute` | `15` | Max GIF search requests per user |
+| `RateLimit:RoomsPerMinute` | `5` | Max room/DM creation requests per user |
+
+Like all ASP.NET Core configuration, these can be set in **either** `appsettings.json` / `appsettings.Development.json` **or** as environment variables on the `chat-backend` container. Environment variables use double-underscore (`__`) as the section separator:
+
+```bash
+# appsettings.json style
+"RateLimit": { "MessagesPerMinute": 120 }
+
+# Environment variable style (e.g. in .env or docker-compose)
+RateLimit__MessagesPerMinute=120
+RateLimit__SearchPerMinute=20
+```
+
+Environment variables take precedence over `appsettings.json` values.
 
 ---
 

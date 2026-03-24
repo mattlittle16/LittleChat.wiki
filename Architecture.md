@@ -94,6 +94,25 @@ SignalR is used for all real-time delivery. Key hub events:
 
 ---
 
+## Security
+
+- **Magic byte validation** — all uploaded files are validated against their declared extension using header signatures. Prevents MIME-type spoofing regardless of client-supplied metadata.
+- **Rate limiting** — sliding-window limits (configurable via `appsettings.json`) apply per-user to message sending, search, GIF search, and room creation. SignalR hub methods have an additional in-process rate limiter.
+- **Token blocklist** — banned users are blocked via a Valkey-backed blocklist checked on every authenticated request. A 30-second in-memory fallback cache keeps recently-banned users blocked during Valkey outages.
+- **File path traversal protection** — `LocalFileStorageService` and file-serving endpoints both validate that resolved paths remain inside the upload directory before reading or deleting.
+- **Content-type sanitisation** — file-serving responses strip unsafe content-type headers, falling back to `application/octet-stream`.
+- **Docker image pinning** — base images in both Dockerfiles are pinned to SHA256 digests to prevent supply-chain drift.
+
+---
+
+## Observability
+
+- **`/health`** — liveness endpoint; returns 200 if the process is running.
+- **`/ready`** — readiness endpoint; checks PostgreSQL and Valkey connectivity before returning 200. Used by Docker health checks and load balancers.
+- **Error boundaries** — the React frontend wraps major UI regions (Sidebar, MessageList, Notifications, Admin tabs) in error boundaries so a component crash degrades gracefully instead of blanking the page.
+
+---
+
 ## Authentication flow
 
 ```
