@@ -117,6 +117,27 @@ Environment variables take precedence over `appsettings.json` values.
 
 ---
 
+## GitHub Actions Variables
+
+These are set on your **fork of the repository** under **Settings → Secrets and variables → Actions → Variables** (not Secrets, and not `.env`). They are injected at CI build time, not at runtime.
+
+| Variable | Description |
+|---|---|
+| `HEADSCRIPTS` | HTML injected into `<head>` of the frontend before the Docker image is built. Use this to add analytics, monitoring, or any other head-level scripts without modifying source files. |
+
+### Example: adding an analytics snippet
+
+1. Go to your GitHub repo → **Settings → Secrets and variables → Actions → Variables → New repository variable**
+2. Name: `HEADSCRIPTS`
+3. Value (example using a self-hosted Plausible instance):
+```html
+<script defer data-domain="chat.yourdomain.com" src="https://stats.yourdomain.com/js/script.js"></script>
+```
+
+If `HEADSCRIPTS` is not set, the placeholder is silently removed and the app works with no analytics.
+
+---
+
 ## Example `.env` file
 
 ```bash

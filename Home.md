@@ -2,6 +2,8 @@
 
 LittleChat is a self-hosted, real-time group chat application built for trusted private groups. It's Slack-inspired and lightweight — channels, direct messages, reactions, file sharing, and rich text, all running on infrastructure you control. Authentication is handled entirely by your own OIDC identity provider; no accounts or passwords are managed by LittleChat itself.
 
+**Docker Hub:** [mituw16/littlechat](https://hub.docker.com/r/mituw16/littlechat) · **Source:** [mattlittle16/LittleChat](https://github.com/mattlittle16/LittleChat)
+
 ---
 
 ## Features
@@ -13,11 +15,17 @@ LittleChat is a self-hosted, real-time group chat application built for trusted 
 - **Emoji reactions** — React to any message with any emoji
 - **@Mentions** — Notify specific users inline; unread badge on the bell icon
 - **Notifications** — In-app alerts for mentions and emoji reactions
+- **Highlights** — Star important messages; browse them per topic or DM
+- **Bookmarks** — Personally bookmark messages for quick reference
+- **Daily Digest** — Per-room summary of highlights, polls, and recent activity
+- **Polls** — Single or multi-choice polls embedded directly in messages
+- **Link previews** — URLs automatically unfurl with title and description
 - **User profiles** — Avatar upload (with circular crop), display name
 - **Onboarding wizard** — First-run setup guides new users
 - **Drag-and-drop sidebar** — Reorder channels and topic groups
 - **Global search** — Full-text search across all public channels
 - **Dark / light theme** — Persisted per browser
+- **URL-based navigation** — The browser URL reflects your current room or panel; reload lands you in the same place
 - **Admin panel** — User management and audit log
 - **Auto-update detection** — Banner prompts reload when a new version is deployed
 - **OIDC authentication** — Any standards-compliant identity provider (Keycloak, Auth0, Okta, Authelia, Authentik, …)

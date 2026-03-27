@@ -22,7 +22,7 @@ Create a directory for LittleChat and save the following as `docker-compose.yml`
 
 services:
   chat-backend:
-    image: mattlittle16/littlechat-backend:latest
+    image: mituw16/littlechat:backend-latest
     expose:
       - "5000"
     volumes:
@@ -54,7 +54,7 @@ services:
       - internal
 
   chat-frontend:
-    image: mattlittle16/littlechat-frontend:latest
+    image: mituw16/littlechat:frontend-latest
     expose:
       - "80"
     restart: unless-stopped
@@ -84,9 +84,12 @@ services:
       - internal
 
   nginx:
-    image: mattlittle16/littlechat-nginx:latest
+    image: nginx:alpine
     ports:
       - "80:80"
+    volumes:
+      # Download nginx.conf from the LittleChat repo: docker/nginx/nginx.conf
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - chat-backend
       - chat-frontend
@@ -146,7 +149,11 @@ LittleChat applies any new database migrations automatically on startup.
 
 ## Image tags
 
+Both images live in the same Docker Hub repo (`mituw16/littlechat`) and are distinguished by tag prefix:
+
 | Tag | Description |
 |---|---|
-| `latest` | Most recent stable build from `master` |
-| `<git-sha>` | Pin to a specific commit |
+| `backend-latest` | Most recent stable backend build from `master` |
+| `frontend-latest` | Most recent stable frontend build from `master` |
+| `backend-<git-sha>` | Pin backend to a specific commit |
+| `frontend-<git-sha>` | Pin frontend to a specific commit |

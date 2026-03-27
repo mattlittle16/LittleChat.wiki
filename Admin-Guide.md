@@ -43,7 +43,7 @@ Admins can:
 - Create new channels
 - Delete existing channels (and all their message history)
 
-> All users are automatically added to all channels. There are no private channels.
+> New users are automatically added to the **General** channel only. All other public topics must be discovered and joined manually via the topic browser.
 
 ---
 
