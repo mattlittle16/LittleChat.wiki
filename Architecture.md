@@ -96,6 +96,7 @@ SignalR is used for all real-time delivery. Key hub events:
 
 ## Security
 
+- **Refresh tokens never leave the server** — the OIDC refresh token lives exclusively in an `HttpOnly`, `SameSite=Strict` cookie scoped to `POST /auth/refresh`. JavaScript cannot read it. Token rotation is handled transparently by the backend.
 - **Magic byte validation** — all uploaded files are validated against their declared extension using header signatures. Prevents MIME-type spoofing regardless of client-supplied metadata.
 - **Rate limiting** — sliding-window limits (configurable via `appsettings.json`) apply per-user to message sending, search, GIF search, and room creation. SignalR hub methods have an additional in-process rate limiter.
 - **Token blocklist** — banned users are blocked via a Valkey-backed blocklist checked on every authenticated request. A 30-second in-memory fallback cache keeps recently-banned users blocked during Valkey outages.
@@ -115,15 +116,36 @@ SignalR is used for all real-time delivery. Key hub events:
 
 ## Authentication flow
 
+### Initial login
+
 ```
 1. User visits LittleChat
 2. ASP.NET Core OIDC middleware redirects to IdP
 3. User authenticates at IdP
 4. IdP redirects back with authorisation code
 5. Backend exchanges code for tokens at IdP token endpoint
-6. JWT issued to browser (stored in localStorage)
-7. All API calls and SignalR connections authenticated with JWT
+6. Refresh token stored in an HttpOnly, SameSite=Strict cookie (Path=/auth/refresh)
+7. Access token returned to the browser (stored in localStorage)
+8. All API calls and SignalR connections authenticated with JWT Bearer token
 ```
+
+### Token renewal (BFF pattern)
+
+The refresh token **never leaves the server**. When the access token is near expiry or a request returns 401:
+
+```
+1. Frontend POSTs to /auth/refresh (credentials: include — sends the HttpOnly cookie)
+2. Backend reads the refresh token from the cookie, exchanges it at the IdP token endpoint
+3. IdP returns a new access token (and optionally a rotated refresh token)
+4. Backend sets the new refresh token cookie (if rotated) and returns the new access token
+5. Frontend stores the new access token in localStorage and retries the original request
+```
+
+Two refresh modes run in parallel:
+- **Proactive** — a timer fires 60 seconds before the access token expiry, refreshing silently
+- **Reactive** — any 401 response triggers a single refresh attempt before propagating the error
+
+If refresh fails (cookie expired or revoked), the frontend dispatches a `session-expired` event and the user is prompted to log in again.
 
 ---
 
