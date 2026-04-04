@@ -32,6 +32,16 @@ LittleChat is a self-hosted, real-time group chat application built for trusted 
 
 ---
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Login](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/Login.png) | ![In-app light mode](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/InAppLight.png) |
+| ![In-app dark mode](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/InAppDark.png) | ![Highlights](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/Highlights.png) |
+| ![Bookmarks](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/Bookmarks.png) | ![Notifications](https://raw.githubusercontent.com/mattlittle16/LittleChat/master/docs/Notifications.png) |
+
+---
+
 ## Quick Start
 
 The fastest way to get LittleChat running is with Docker Compose. See **[Getting Started](Getting-Started)**.
